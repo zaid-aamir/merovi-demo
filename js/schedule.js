@@ -85,6 +85,38 @@
     return read("hour") * 60 + read("minute");
   }
 
+  // Works out what is on at the moment `now` (a Date). An event includes its start but not its end.
+  // state is "before", "during", "gap" or "after". current and next are indexes, or -1 for none.
+  function getStatus(events, now, timeZone) {
+    const minute = minutesInZone(now, timeZone);
+    const current = events.findIndex(
+      (event) => parseTime(event.start) <= minute && minute < parseTime(event.end)
+    );
+    const next = events.findIndex((event) => parseTime(event.start) > minute);
+
+    let state = "gap";
+    if (current !== -1) state = "during";
+    else if (next === -1) state = "after";
+    else if (next === 0) state = "before";
+    return { state, current, next };
+  }
+
+  function describeStatus(events, status) {
+    const current = events[status.current];
+    const next = events[status.next];
+    switch (status.state) {
+      case "before":
+        return `Not started yet. Next: ${next.title} at ${next.start}.`;
+      case "during":
+        return `Now: ${current.title}, until ${current.end}. ` +
+          (next ? `Next: ${next.title} at ${next.start}.` : "This is the last event today.");
+      case "gap":
+        return `Nothing is on right now. Next: ${next.title} at ${next.start}.`;
+      default:
+        return "That was the last event today.";
+    }
+  }
+
   // Lets the tests load the logic in Node.
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
@@ -94,6 +126,8 @@
       pickTimeZone,
       describeZone,
       minutesInZone,
+      getStatus,
+      describeStatus,
     };
   }
 })();
