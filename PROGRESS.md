@@ -6,7 +6,7 @@ Checkpoint file. Each step gets one line when it is done.
 
 - [x] A1: public repo created with LICENSE, .gitignore and README
 - [x] A2: pull request template with AI disclosure
-- [ ] A3: PLAN.md
+- [x] A3: PLAN.md with three independent parts
 - [ ] A4: OWNER, 3 commits by hand
 
 ## Part B: the pretend hackathon
