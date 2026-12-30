@@ -11,7 +11,7 @@ Checkpoint file. Each step gets one line when it is done.
 
 ## Part B: the pretend hackathon
 
-- [ ] B1: event start recorded
+- [x] B1: event start recorded (2026-12-30 07:27 Dubai time)
 - [ ] B2: three feature branches and pull requests
 - [ ] B3: pull requests merged
 - [ ] B4: OWNER, 3-4 commits by hand
