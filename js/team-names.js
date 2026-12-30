@@ -121,6 +121,47 @@
     return null;
   }
 
+  // Everything below needs the page.
+  function start() {
+    const tool = document.getElementById('team-names-tool');
+    if (!tool) return;
+    const nameText = document.getElementById('team-names-name');
+    const regenerateButton = document.getElementById('team-names-regenerate');
+    const spoken = document.getElementById('team-names-spoken');
+    let name = makeName(Math.random);
+    let speechTimer;
+
+    // Tells screen readers. Emptying the line first means the same message can
+    // be read out twice, and after fast clicks only the last one is read.
+    function speak(message) {
+      clearTimeout(speechTimer);
+      spoken.textContent = '';
+      speechTimer = setTimeout(() => { spoken.textContent = message; }, 100);
+    }
+
+    function regenerate() {
+      const next = makeDifferentName(name, Math.random);
+      if (next === null) {
+        speak('There is no other name to make.');
+        return;
+      }
+      name = next;
+      nameText.textContent = name;
+      speak(`New team name: ${name}`);
+    }
+
+    tool.hidden = false;
+    if (name === null) {
+      nameText.textContent = 'No words to make a name from';
+      regenerateButton.disabled = true;
+      return;
+    }
+    nameText.textContent = name;
+    regenerateButton.addEventListener('click', regenerate);
+  }
+
+  if (typeof document !== 'undefined') start();
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { FIRST_WORDS, SECOND_WORDS, parseWords, makeName, makeDifferentName };
   }
