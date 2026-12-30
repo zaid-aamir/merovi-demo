@@ -89,7 +89,22 @@
     return [...new Set(words)];
   }
 
+  // A whole number from 0 to length - 1. `random` works like Math.random;
+  // anything it returns outside 0 to 1 is pulled back into range.
+  function randomIndex(length, random) {
+    const index = Math.floor(random() * length);
+    return Math.min(Math.max(index || 0, 0), length - 1);
+  }
+
+  // A random name, or null when either list is empty.
+  function makeName(random, firstWords = FIRST_WORDS, secondWords = SECOND_WORDS) {
+    if (!firstWords.length || !secondWords.length) return null;
+    const first = firstWords[randomIndex(firstWords.length, random)];
+    const second = secondWords[randomIndex(secondWords.length, random)];
+    return `${first} ${second}`;
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { FIRST_WORDS, SECOND_WORDS, parseWords };
+    module.exports = { FIRST_WORDS, SECOND_WORDS, parseWords, makeName };
   }
 })();
