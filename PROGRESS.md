@@ -21,4 +21,4 @@ Checkpoint file. Each step gets one line when it is done.
 - [x] C1: package.json and "How to use"
 - [x] C2: GitHub Pages is on for main
 - [x] C3: 58 tests pass, page checked in a browser, more than 30 commits
-- [ ] C4: event end recorded and summary
+- [x] C4: event end recorded (2026-12-30 07:52 Dubai time)

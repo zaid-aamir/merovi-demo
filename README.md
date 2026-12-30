@@ -42,7 +42,7 @@ This repo was built during a pretend hackathon, so that Merovi can show which co
 | | Dubai time (UTC+4) | UTC |
 | --- | --- | --- |
 | Start | 2026-12-30 07:27 | 2026-12-30 03:27 |
-| End | 2026-12-30 15:27 | 2026-12-30 11:27 |
+| End | 2026-12-30 07:52 | 2026-12-30 03:52 |
 
 ## License
 
