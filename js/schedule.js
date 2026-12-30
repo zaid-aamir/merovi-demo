@@ -173,10 +173,24 @@
     const zone = pickTimeZone(window.location.search, viewerZone);
     section.querySelector(".schedule-zone").textContent = describeZone(zone);
     const rows = buildList(section.querySelector(".schedule-list"), EVENTS);
+    let shown = null;
 
-    const status = getStatus(EVENTS, new Date(), zone.timeZone);
-    markRows(rows, status);
-    summary.textContent = describeStatus(EVENTS, status);
+    function refresh() {
+      const status = getStatus(EVENTS, new Date(), zone.timeZone);
+      if (shown && shown.current === status.current && shown.next === status.next) return;
+
+      markRows(rows, status);
+      summary.textContent = describeStatus(EVENTS, status);
+      shown = status;
+    }
+
+    refresh();
+    // Checking every second keeps up with minute changes, and with the clock after a laptop sleeps.
+    setInterval(refresh, 1000);
+    // Browsers slow timers down in hidden tabs, so catch up at once when this one is shown again.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refresh();
+    });
   }
 
   // Lets the tests load the logic in Node.
