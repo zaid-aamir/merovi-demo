@@ -153,6 +153,13 @@ test("readDeadline uses the viewer's zone without tz", () => {
   assert.deepEqual(countdown.readDeadline('?end=2027-01-09T18:00&tz=', 'America/New_York'), expected);
 });
 
+test('readDeadline keeps a plus sign in a zone name', () => {
+  // Etc/GMT+4 is four hours behind UTC, so 18:00 there is 22:00 UTC.
+  const expected = { deadline: utc('2027-01-09T22:00Z'), zone: 'Etc/GMT+4' };
+  assert.deepEqual(countdown.readDeadline('?end=2027-01-09T18:00&tz=Etc/GMT+4', 'UTC'), expected);
+  assert.deepEqual(countdown.readDeadline('?end=2027-01-09T18:00&tz=Etc/GMT%2B4', 'UTC'), expected);
+});
+
 test('readDeadline explains what is wrong', () => {
   const problem = (search) => countdown.readDeadline(search, 'UTC').problem;
   assert.match(problem(''), /No deadline is set/);

@@ -98,7 +98,8 @@
   function readDeadline(search, viewerZone) {
     const params = new URLSearchParams(search);
     const end = (params.get('end') || '').trim();
-    const zone = (params.get('tz') || '').trim() || viewerZone;
+    // A plain "+" in an address is read as a space, which would break Etc/GMT+4.
+    const zone = (params.get('tz') || '').trim().replace(/ /g, '+') || viewerZone;
 
     if (!end) return { problem: 'No deadline is set yet.' };
     const { parts, problem } = parseEnd(end);
