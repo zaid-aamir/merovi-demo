@@ -126,10 +126,13 @@
     const tool = document.getElementById('team-names-tool');
     if (!tool) return;
     const nameText = document.getElementById('team-names-name');
+    const copyButton = document.getElementById('team-names-copy');
     const regenerateButton = document.getElementById('team-names-regenerate');
+    const note = document.getElementById('team-names-note');
     const spoken = document.getElementById('team-names-spoken');
     let name = makeName(Math.random);
     let speechTimer;
+    let lastClick = 0;
 
     // Tells screen readers. Emptying the line first means the same message can
     // be read out twice, and after fast clicks only the last one is read.
@@ -139,24 +142,77 @@
       speechTimer = setTimeout(() => { spoken.textContent = message; }, 100);
     }
 
+    // Shows a message under the buttons and reads it out. The visible line is
+    // hidden from screen readers, so they hear the message once.
+    function report(message) {
+      note.textContent = message;
+      speak(message);
+    }
+
     function regenerate() {
+      lastClick += 1;
       const next = makeDifferentName(name, Math.random);
       if (next === null) {
-        speak('There is no other name to make.');
+        report('There is no other name to make.');
         return;
       }
       name = next;
       nameText.textContent = name;
+      note.textContent = '';
       speak(`New team name: ${name}`);
+    }
+
+    // The older way to copy, for pages without navigator.clipboard. It selects
+    // the name on the page and leaves it selected if copying fails.
+    function copyBySelecting(text) {
+      const asPlainText = (event) => {
+        event.clipboardData.setData('text/plain', text);
+        event.preventDefault();
+      };
+      document.addEventListener('copy', asPlainText);
+      try {
+        const selection = window.getSelection();
+        selection.selectAllChildren(nameText);
+        const copied = document.execCommand('copy');
+        if (copied) selection.removeAllRanges();
+        return copied;
+      } catch {
+        return false;
+      } finally {
+        document.removeEventListener('copy', asPlainText);
+      }
+    }
+
+    async function copy() {
+      lastClick += 1;
+      const thisClick = lastClick;
+      const wanted = name;
+      let copied = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(wanted);
+          copied = true;
+        } catch {
+          // Not allowed here. The older way below may still work.
+        }
+        // Another click came first, so this result is about an old request.
+        if (thisClick !== lastClick) return;
+      }
+      if (!copied) copied = copyBySelecting(wanted);
+      report(copied
+        ? `Copied ${wanted}`
+        : 'Could not copy automatically. Select the name and copy it yourself.');
     }
 
     tool.hidden = false;
     if (name === null) {
       nameText.textContent = 'No words to make a name from';
+      copyButton.disabled = true;
       regenerateButton.disabled = true;
       return;
     }
     nameText.textContent = name;
+    copyButton.addEventListener('click', copy);
     regenerateButton.addEventListener('click', regenerate);
   }
 
