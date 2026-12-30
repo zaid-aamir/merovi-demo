@@ -1,0 +1,9 @@
+/* Shared colours. Every feature uses these variables. */
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --text: #1c1917;
+  --muted: #57534e;
+  --accent: #0f766e;
+  --danger: #b91c1c;
+}
