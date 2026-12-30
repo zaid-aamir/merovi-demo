@@ -1,0 +1,92 @@
+.schedule {
+  color: var(--text, #1c1917);
+  font-size: clamp(1.125rem, 0.9rem + 1vw, 2.25rem);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.schedule-summary {
+  font-weight: 600;
+}
+
+.schedule-zone {
+  color: var(--muted, #57534e);
+  font-size: max(1rem, 0.75em);
+}
+
+.schedule-list {
+  container-type: inline-size;
+  list-style: none;
+  margin: 1em 0;
+  padding: 0;
+}
+
+/* Narrow: the title sits under the times. */
+.schedule-item {
+  align-items: center;
+  background: var(--surface, #ffffff);
+  border: 0.125em solid transparent;
+  border-radius: 0.5em;
+  display: grid;
+  gap: 0 1em;
+  grid-template-areas:
+    "times tag"
+    "title title";
+  grid-template-columns: 1fr auto;
+  margin-block: 0.375em;
+  padding: 0.5em 0.75em;
+}
+
+/* Wide enough for everything on one line. */
+@container (min-width: 26em) {
+  .schedule-item {
+    grid-template-areas: "times title tag";
+    grid-template-columns: auto 1fr auto;
+  }
+}
+
+.schedule-times {
+  font-variant-numeric: tabular-nums;
+  grid-area: times;
+  white-space: nowrap;
+}
+
+.schedule-title {
+  font-weight: 600;
+  grid-area: title;
+}
+
+.schedule-tag {
+  border: 0.125em solid currentColor;
+  border-radius: 0.375em;
+  font-size: 0.875em;
+  font-weight: 700;
+  grid-area: tag;
+  padding: 0 0.5em;
+}
+
+/* The page background colour contrasts with the accent in light and dark mode. */
+.schedule-item-now {
+  background: var(--accent, #0f766e);
+  border-color: var(--accent, #0f766e);
+  color: var(--bg, #fbfaf7);
+}
+
+.schedule-item-next {
+  border-color: var(--accent, #0f766e);
+}
+
+.schedule-item-next .schedule-tag {
+  color: var(--accent, #0f766e);
+}
+
+/* Heard by screen readers, not seen. */
+.schedule-announcer {
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
