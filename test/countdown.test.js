@@ -95,3 +95,42 @@ test('isKnownZone accepts zone names only', () => {
   assert.equal(countdown.isKnownZone('+04:00'), false);
   assert.equal(countdown.isKnownZone(''), false);
 });
+
+const deadline = utc('2027-01-09T14:00:00Z');
+const MINUTE = 60 * 1000;
+
+test('remainingAt splits the time left', () => {
+  // 2 days, 3 hours, 4 minutes and 5 seconds is 183845 seconds.
+  assert.deepEqual(countdown.remainingAt(deadline, deadline - 183845 * 1000), {
+    state: 'normal', days: 2, hours: 3, minutes: 4, seconds: 5,
+  });
+  assert.deepEqual(countdown.remainingAt(deadline, utc('2027-01-08T14:00:00Z')), {
+    state: 'normal', days: 1, hours: 0, minutes: 0, seconds: 0,
+  });
+  assert.deepEqual(countdown.remainingAt(deadline, utc('2027-01-08T14:00:01Z')), {
+    state: 'normal', days: 0, hours: 23, minutes: 59, seconds: 59,
+  });
+});
+
+test('remainingAt starts the final hour at exactly 60 minutes', () => {
+  assert.deepEqual(countdown.remainingAt(deadline, deadline - 60 * MINUTE - 1), {
+    state: 'normal', days: 0, hours: 1, minutes: 0, seconds: 1,
+  });
+  assert.deepEqual(countdown.remainingAt(deadline, deadline - 60 * MINUTE), {
+    state: 'final', days: 0, hours: 1, minutes: 0, seconds: 0,
+  });
+  assert.equal(countdown.remainingAt(deadline, deadline - 59 * MINUTE).state, 'final');
+});
+
+test('remainingAt shows the last second until the deadline', () => {
+  assert.deepEqual(countdown.remainingAt(deadline, deadline - 1), {
+    state: 'final', days: 0, hours: 0, minutes: 0, seconds: 1,
+  });
+});
+
+test('remainingAt is over at the deadline and never negative', () => {
+  const over = { state: 'over', days: 0, hours: 0, minutes: 0, seconds: 0 };
+  assert.deepEqual(countdown.remainingAt(deadline, deadline), over);
+  assert.deepEqual(countdown.remainingAt(deadline, deadline + 1), over);
+  assert.deepEqual(countdown.remainingAt(deadline, utc('2030-01-01T00:00:00Z')), over);
+});

@@ -77,11 +77,28 @@
     return wall - before;
   }
 
+  const HOUR = 60 * 60 * 1000;
+
+  // What to show at `now`. The state is "normal", "final" (60 minutes or less) or "over".
+  function remainingAt(deadline, now) {
+    const left = Math.max(0, deadline - now);
+    // Round up, so the last second shows as 1 and zero means the time is really up.
+    const total = Math.ceil(left / 1000);
+    return {
+      state: left === 0 ? 'over' : left <= HOUR ? 'final' : 'normal',
+      days: Math.floor(total / 86400),
+      hours: Math.floor(total / 3600) % 24,
+      minutes: Math.floor(total / 60) % 60,
+      seconds: total % 60,
+    };
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       parseEnd,
       isKnownZone,
       wallTimeToInstant,
+      remainingAt,
     };
   }
 })();
