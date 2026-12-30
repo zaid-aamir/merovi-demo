@@ -12,6 +12,10 @@ It will have three parts:
 - **Team name generator** that makes random, friendly names.
 - **Schedule panel** that highlights what is happening now.
 
+## Why it exists
+
+The kit was made so that Merovi can be shown on a small, real project with genuine AI signatures, without scanning anyone else's work.
+
 ## Demo event window
 
 This repo was built during a pretend hackathon, so that Merovi can show which commits came before, during and after an event.
