@@ -139,6 +139,60 @@
     return passed ? passed.message : '';
   }
 
+  function start(section) {
+    const find = (name) => section.querySelector(`.countdown-${name}`);
+    const clock = find('clock');
+    const status = find('status');
+    const announce = find('announce');
+
+    const viewerZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const { deadline, zone, problem } = readDeadline(window.location.search, viewerZone);
+    if (problem) {
+      find('problem').textContent = problem;
+      find('help').hidden = false;
+      return;
+    }
+
+    find('deadline').textContent = describeDeadline(deadline, zone);
+    find('deadline').hidden = false;
+
+    const units = ['days', 'hours', 'minutes', 'seconds'].map((name) => {
+      const unit = clock.querySelector(`[data-unit="${name}"]`);
+      return {
+        name,
+        number: unit.querySelector('.countdown-number'),
+        label: unit.querySelector('.countdown-label'),
+      };
+    });
+
+    let previous = null;
+
+    function tick() {
+      const now = Date.now();
+      const remaining = remainingAt(deadline, now);
+      const isOver = remaining.state === 'over';
+
+      for (const { name, number, label } of units) {
+        const value = remaining[name];
+        number.textContent = name === 'days' ? value : String(value).padStart(2, '0');
+        label.textContent = value === 1 ? name.slice(0, -1) : name;
+      }
+      section.dataset.state = remaining.state;
+      clock.hidden = isOver;
+      status.textContent = { normal: '', final: 'Final hour', over: "Time's up" }[remaining.state];
+      status.hidden = remaining.state === 'normal';
+
+      const milestone = previous === null ? '' : milestoneBetween(deadline, previous, now);
+      if (milestone) announce.textContent = milestone;
+      previous = now;
+
+      // Wake up when the shown second changes, so the clock never drifts or skips.
+      if (!isOver) setTimeout(tick, (deadline - now) % 1000 || 1000);
+    }
+
+    tick();
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       parseEnd,
@@ -149,5 +203,9 @@
       describeDeadline,
       milestoneBetween,
     };
+  }
+
+  if (typeof document !== 'undefined') {
+    start(document.getElementById('countdown'));
   }
 })();
