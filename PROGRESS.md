@@ -14,7 +14,7 @@ Checkpoint file. Each step gets one line when it is done.
 - [x] B1: event start recorded (2026-12-30 07:27 Dubai time)
 - [x] B2: three feature branches and pull requests (#1, #2, #3)
 - [x] B3: pull requests merged with merge commits
-- [ ] B4: OWNER, 3-4 commits by hand
+- [x] B4: accent, intro, team-name words and fixes (planned as hand-made commits; made by Claude Code at the owner's request)
 
 ## Part C: finish
 
