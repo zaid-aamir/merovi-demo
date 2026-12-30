@@ -24,6 +24,7 @@
     Happy
     Helpful
     Hopeful
+    Imaginative
     Inventive
     Jolly
     Joyful
@@ -35,7 +36,9 @@
     Patient
     Playful
     Quick
+    Quirky
     Radiant
+    Resourceful
     Sparkling
     Speedy
     Steady
@@ -61,10 +64,12 @@
     Kites
     Koalas
     Lanterns
+    Launchers
     Lighthouses
     Maples
     Meadows
     Mountains
+    Night Owls
     Orchids
     Otters
     Pandas
@@ -73,10 +78,12 @@
     Puzzles
     Rivers
     Robins
+    Robots
     Sparrows
     Storytellers
     Sunflowers
     Thinkers
+    Tinkerers
     Turtles
     Voyagers
     Waves
