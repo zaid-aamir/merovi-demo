@@ -43,3 +43,55 @@ test('parseEnd explains the format when it cannot read the text', () => {
     assert.match(countdown.parseEnd(text).problem, /should look like 2027-01-09T18:00/, text);
   }
 });
+
+function instantOf(text, zone) {
+  return countdown.wallTimeToInstant(countdown.parseEnd(text).parts, zone);
+}
+
+test('wallTimeToInstant handles whole, half and quarter hour offsets', () => {
+  assert.equal(instantOf('2027-01-09T18:00', 'UTC'), utc('2027-01-09T18:00Z'));
+  assert.equal(instantOf('2027-01-09T18:00', 'Asia/Dubai'), utc('2027-01-09T14:00Z'));
+  assert.equal(instantOf('2027-01-09T18:00', 'Asia/Kolkata'), utc('2027-01-09T12:30Z'));
+  assert.equal(instantOf('2027-01-09T18:00', 'Asia/Kathmandu'), utc('2027-01-09T12:15Z'));
+});
+
+test('wallTimeToInstant handles midnight and zones a day apart', () => {
+  assert.equal(instantOf('2027-01-10T00:00', 'Asia/Dubai'), utc('2027-01-09T20:00Z'));
+  // UTC+14 and UTC-11
+  assert.equal(instantOf('2027-01-01T00:30', 'Pacific/Kiritimati'), utc('2026-12-31T10:30Z'));
+  assert.equal(instantOf('2026-12-31T23:30', 'Pacific/Pago_Pago'), utc('2027-01-01T10:30Z'));
+});
+
+test('wallTimeToInstant uses the offset for that time of year', () => {
+  assert.equal(instantOf('2027-01-15T12:00', 'America/New_York'), utc('2027-01-15T17:00Z'));
+  assert.equal(instantOf('2027-07-15T12:00', 'America/New_York'), utc('2027-07-15T16:00Z'));
+});
+
+// New York clocks jump from 02:00 to 03:00 on 14 March 2027, at 07:00 UTC.
+test('wallTimeToInstant is right around clocks going forward', () => {
+  assert.equal(instantOf('2027-03-14T01:59', 'America/New_York'), utc('2027-03-14T06:59Z'));
+  assert.equal(instantOf('2027-03-14T03:00', 'America/New_York'), utc('2027-03-14T07:00Z'));
+  // London changes at 01:00 UTC on 28 March 2027.
+  assert.equal(instantOf('2027-03-28T00:59', 'Europe/London'), utc('2027-03-28T00:59Z'));
+  assert.equal(instantOf('2027-03-28T03:00', 'Europe/London'), utc('2027-03-28T02:00Z'));
+});
+
+test('wallTimeToInstant moves a skipped time on by the gap', () => {
+  // 02:30 never happens that night. It becomes 03:30 summer time.
+  assert.equal(instantOf('2027-03-14T02:30', 'America/New_York'), utc('2027-03-14T07:30Z'));
+});
+
+// New York clocks go back from 02:00 to 01:00 on 7 November 2027, at 06:00 UTC.
+test('wallTimeToInstant uses the first of a repeated time', () => {
+  assert.equal(instantOf('2027-11-07T00:59', 'America/New_York'), utc('2027-11-07T04:59Z'));
+  assert.equal(instantOf('2027-11-07T01:30', 'America/New_York'), utc('2027-11-07T05:30Z'));
+  assert.equal(instantOf('2027-11-07T02:00', 'America/New_York'), utc('2027-11-07T07:00Z'));
+});
+
+test('isKnownZone accepts zone names only', () => {
+  assert.equal(countdown.isKnownZone('Asia/Dubai'), true);
+  assert.equal(countdown.isKnownZone('UTC'), true);
+  assert.equal(countdown.isKnownZone('Mars/Olympus'), false);
+  assert.equal(countdown.isKnownZone('+04:00'), false);
+  assert.equal(countdown.isKnownZone(''), false);
+});

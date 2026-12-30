@@ -26,9 +26,62 @@
     return { parts: { year, month, day, hour, minute } };
   }
 
+  const DAY = 24 * 60 * 60 * 1000;
+
+  function isKnownZone(zone) {
+    // Some browsers also accept offsets such as "+04:00". Only names work everywhere.
+    if (!/^[A-Za-z]/.test(zone)) return false;
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: zone });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // How far ahead of UTC the clocks in `zone` are at `instant`, in milliseconds.
+  function zoneOffset(instant, zone) {
+    const clock = {};
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: zone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+    });
+    for (const { type, value } of formatter.formatToParts(instant)) {
+      clock[type] = Number(value);
+    }
+    const wall = Date.UTC(
+      clock.year, clock.month - 1, clock.day, clock.hour, clock.minute, clock.second
+    );
+    return wall - Math.floor(instant / 1000) * 1000;
+  }
+
+  // Turns a wall-clock time in `zone` into an instant (milliseconds since 1970).
+  // - A time that happens twice, when clocks go back, means the first one.
+  // - A time that is skipped, when clocks go forward, moves on by the gap:
+  //   02:30 becomes 03:30. Both match what JavaScript's own Date does.
+  function wallTimeToInstant(parts, zone) {
+    const wall = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute);
+    // A clock change close to this time gives different offsets a day either side.
+    const before = zoneOffset(wall - DAY, zone);
+    const after = zoneOffset(wall + DAY, zone);
+    for (const offset of [before, after]) {
+      const instant = wall - offset;
+      if (zoneOffset(instant, zone) === offset) return instant;
+    }
+    return wall - before;
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       parseEnd,
+      isKnownZone,
+      wallTimeToInstant,
     };
   }
 })();
