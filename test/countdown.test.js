@@ -178,3 +178,20 @@ test('describeDeadline writes the deadline in its own zone', () => {
   assert.match(text, /10 January 2027/);
   assert.match(text, /00:00 \(Asia\/Dubai\)$/);
 });
+
+test('milestoneBetween speaks only when a milestone is passed', () => {
+  const at = (before, after) =>
+    countdown.milestoneBetween(deadline, deadline - before, deadline - after);
+  assert.equal(at(60 * MINUTE + 1, 60 * MINUTE), 'Final hour: 60 minutes or less left');
+  assert.equal(at(60 * MINUTE, 60 * MINUTE - 1000), '');
+  assert.equal(at(45 * MINUTE, 44 * MINUTE), '');
+  assert.equal(at(1000, 0), "Time's up");
+  assert.equal(at(0, -1000), '');
+});
+
+test('milestoneBetween gives only the latest one after a long sleep', () => {
+  const at = (before, after) =>
+    countdown.milestoneBetween(deadline, deadline - before, deadline - after);
+  assert.equal(at(120 * MINUTE, 7 * MINUTE), '10 minutes or less left');
+  assert.equal(at(120 * MINUTE, -5 * MINUTE), "Time's up");
+});

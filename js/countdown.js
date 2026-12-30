@@ -119,6 +119,26 @@
     return `${date}, ${time} (${zone})`;
   }
 
+  // What screen readers hear, soonest to the deadline first. "Or less" keeps
+  // each one true when a sleeping laptop wakes up late.
+  const MILESTONES = [
+    { left: 0, message: "Time's up" },
+    { left: HOUR / 60, message: '1 minute or less left' },
+    { left: HOUR / 12, message: '5 minutes or less left' },
+    { left: HOUR / 6, message: '10 minutes or less left' },
+    { left: HOUR / 2, message: '30 minutes or less left' },
+    { left: HOUR, message: 'Final hour: 60 minutes or less left' },
+    { left: DAY, message: '1 day or less left' },
+  ];
+
+  // The message for the latest milestone passed between two moments, or "".
+  function milestoneBetween(deadline, previous, now) {
+    const passed = MILESTONES.find(
+      ({ left }) => deadline - previous > left && deadline - now <= left
+    );
+    return passed ? passed.message : '';
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       parseEnd,
@@ -127,6 +147,7 @@
       remainingAt,
       readDeadline,
       describeDeadline,
+      milestoneBetween,
     };
   }
 })();
