@@ -1,5 +1,6 @@
 /* Shared colours. Every feature uses these variables. */
 :root {
+  color-scheme: light dark;
   --bg: #fbfaf7;
   --surface: #ffffff;
   --text: #1c1917;
@@ -67,5 +68,23 @@ main {
 
   #countdown {
     grid-column: 1 / -1;
+  }
+}
+
+#countdown,
+#team-names {
+  border-radius: 1rem;
+}
+
+/* The accent and danger colours get lighter here. Text on them uses --bg or
+   --surface, which get darker, so the contrast holds in both modes. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1917;
+    --surface: #292524;
+    --text: #f5f5f4;
+    --muted: #b8b2ac;
+    --accent: #a5b4fc;
+    --danger: #fca5a5;
   }
 }
