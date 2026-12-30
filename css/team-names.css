@@ -1,0 +1,81 @@
+/* Team names. Colours come from base.css; the fallbacks match its light values. */
+.team-names {
+  position: relative;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem;
+  background: var(--surface, #ffffff);
+  color: var(--text, #1c1917);
+  text-align: center;
+}
+
+.team-names-name {
+  margin: 1rem 0;
+  font-size: clamp(1.75rem, 1rem + 5vw, 5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.team-names-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.team-names-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  border: 2px solid var(--accent, #0f766e);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text, #1c1917);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The surface colour is light in light mode and dark in dark mode, so it stays
+   readable on the accent colour in both. */
+.team-names-button-main {
+  background: var(--accent, #0f766e);
+  color: var(--surface, #ffffff);
+}
+
+.team-names-button:hover {
+  text-decoration: underline;
+}
+
+.team-names-button:focus-visible {
+  outline: 3px solid var(--text, #1c1917);
+  outline-offset: 3px;
+}
+
+.team-names-button:disabled {
+  border-style: dashed;
+  border-color: var(--muted, #57534e);
+  background: transparent;
+  color: var(--muted, #57534e);
+  cursor: not-allowed;
+}
+
+/* Keeps its height while empty, so the page does not jump. */
+.team-names-note {
+  min-height: 1.5em;
+  margin: 1rem 0 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Out of sight, but still read out by screen readers. */
+.team-names-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
