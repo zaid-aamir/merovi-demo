@@ -6,9 +6,9 @@
   const EVENTS = [
     { title: "Opening", start: "09:00", end: "09:30" },
     { title: "Find a team", start: "09:30", end: "10:00" },
-    { title: "Build: morning", start: "10:00", end: "12:30" },
+    { title: "Morning build", start: "10:00", end: "12:30" },
     { title: "Lunch", start: "12:30", end: "13:15" },
-    { title: "Build: afternoon", start: "13:15", end: "15:00" },
+    { title: "Afternoon build", start: "13:15", end: "15:00" },
     { title: "Hand in projects", start: "15:00", end: "15:15" },
     { title: "Judging", start: "15:30", end: "16:30" },
     { title: "Results", start: "16:45", end: "17:00" },
