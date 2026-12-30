@@ -69,6 +69,10 @@ test("pickTimeZone keeps a plus sign in a zone name", () => {
   assert.equal(schedule.pickTimeZone("?tz=Etc/GMT%2B4", "UTC").timeZone, "Etc/GMT+4");
 });
 
+test("pickTimeZone does not accept an offset as a zone name", () => {
+  assert.equal(schedule.pickTimeZone("?tz=%2B04:00", "UTC").source, "invalid");
+});
+
 test("minutesInZone gives the time of day in the zone", () => {
   const now = new Date("2026-01-15T06:59:59Z");
   assert.equal(schedule.minutesInZone(now, "UTC"), 6 * 60 + 59);

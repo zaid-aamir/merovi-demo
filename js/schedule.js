@@ -43,6 +43,8 @@
   }
 
   function isTimeZone(name) {
+    // Some browsers also accept offsets such as "+04:00". Only names work everywhere.
+    if (!/^[A-Za-z]/.test(name)) return false;
     try {
       new Intl.DateTimeFormat("en", { timeZone: name });
       return true;
