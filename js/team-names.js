@@ -104,7 +104,24 @@
     return `${first} ${second}`;
   }
 
+  // A random name that is not `current`, or null when there is no other name.
+  // It starts at a random pair of words and steps past `current`, so it always
+  // finishes, however short the lists are and whatever `random` returns.
+  function makeDifferentName(current, random, firstWords = FIRST_WORDS, secondWords = SECOND_WORDS) {
+    const total = firstWords.length * secondWords.length;
+    if (!total) return null;
+    const start = randomIndex(total, random);
+    for (let step = 0; step < total; step += 1) {
+      const pair = (start + step) % total;
+      const first = firstWords[Math.floor(pair / secondWords.length)];
+      const second = secondWords[pair % secondWords.length];
+      const name = `${first} ${second}`;
+      if (name !== current) return name;
+    }
+    return null;
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { FIRST_WORDS, SECOND_WORDS, parseWords, makeName };
+    module.exports = { FIRST_WORDS, SECOND_WORDS, parseWords, makeName, makeDifferentName };
   }
 })();
