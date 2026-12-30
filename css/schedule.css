@@ -67,17 +67,17 @@
 
 /* The page background colour contrasts with the accent in light and dark mode. */
 .schedule-item-now {
-  background: var(--accent, #0f766e);
-  border-color: var(--accent, #0f766e);
+  background: var(--accent, #4338ca);
+  border-color: var(--accent, #4338ca);
   color: var(--bg, #fbfaf7);
 }
 
 .schedule-item-next {
-  border-color: var(--accent, #0f766e);
+  border-color: var(--accent, #4338ca);
 }
 
 .schedule-item-next .schedule-tag {
-  color: var(--accent, #0f766e);
+  color: var(--accent, #4338ca);
 }
 
 /* Heard by screen readers, not seen. */

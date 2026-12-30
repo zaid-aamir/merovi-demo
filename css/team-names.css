@@ -28,7 +28,7 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0.6rem 1.25rem;
-  border: 2px solid var(--accent, #0f766e);
+  border: 2px solid var(--accent, #4338ca);
   border-radius: 0.5rem;
   background: transparent;
   color: var(--text, #1c1917);
@@ -40,7 +40,7 @@
 /* The surface colour is light in light mode and dark in dark mode, so it stays
    readable on the accent colour in both. */
 .team-names-button-main {
-  background: var(--accent, #0f766e);
+  background: var(--accent, #4338ca);
   color: var(--surface, #ffffff);
 }
 
