@@ -8,6 +8,37 @@
 <body>
   <main>
     <!-- feature: countdown -->
+    <link rel="stylesheet" href="css/countdown.css">
+    <section class="countdown" id="countdown" aria-labelledby="countdown-heading">
+      <h2 class="countdown-heading" id="countdown-heading">Submission deadline</h2>
+      <div class="countdown-clock" role="timer" aria-label="Time left" hidden>
+        <div class="countdown-unit" data-unit="days">
+          <span class="countdown-number"></span> <span class="countdown-label">days</span>
+        </div>
+        <div class="countdown-unit" data-unit="hours">
+          <span class="countdown-number"></span> <span class="countdown-label">hours</span>
+        </div>
+        <div class="countdown-unit" data-unit="minutes">
+          <span class="countdown-number"></span> <span class="countdown-label">minutes</span>
+        </div>
+        <div class="countdown-unit" data-unit="seconds">
+          <span class="countdown-number"></span> <span class="countdown-label">seconds</span>
+        </div>
+      </div>
+      <p class="countdown-status" hidden></p>
+      <p class="countdown-deadline" hidden></p>
+      <div class="countdown-help" hidden>
+        <p class="countdown-problem"></p>
+        <p>To set the deadline, add it to the end of this page's address, like this:</p>
+        <p><code class="countdown-example">?end=2027-01-09T18:00&amp;tz=Asia/Dubai</code></p>
+        <ul>
+          <li><code>end</code> is the date and the 24-hour time.</li>
+          <li><code>tz</code> is the name of the time zone. Leave it out to use your own.</li>
+        </ul>
+      </div>
+      <p class="countdown-announce" role="status" aria-live="polite"></p>
+    </section>
+    <script src="js/countdown.js"></script>
     <!-- /feature: countdown -->
 
     <!-- feature: team-names -->
