@@ -134,3 +134,47 @@ test('remainingAt is over at the deadline and never negative', () => {
   assert.deepEqual(countdown.remainingAt(deadline, deadline + 1), over);
   assert.deepEqual(countdown.remainingAt(deadline, utc('2030-01-01T00:00:00Z')), over);
 });
+
+test('readDeadline reads end and tz from the address', () => {
+  assert.deepEqual(
+    countdown.readDeadline('?end=2027-01-09T18:00&tz=Asia/Dubai', 'America/New_York'),
+    { deadline: utc('2027-01-09T14:00Z'), zone: 'Asia/Dubai' }
+  );
+  // The same address after a browser has escaped it.
+  assert.deepEqual(
+    countdown.readDeadline('?end=2027-01-09T18%3A00&tz=Asia%2FDubai', 'America/New_York'),
+    { deadline: utc('2027-01-09T14:00Z'), zone: 'Asia/Dubai' }
+  );
+});
+
+test("readDeadline uses the viewer's zone without tz", () => {
+  const expected = { deadline: utc('2027-01-09T23:00Z'), zone: 'America/New_York' };
+  assert.deepEqual(countdown.readDeadline('?end=2027-01-09T18:00', 'America/New_York'), expected);
+  assert.deepEqual(countdown.readDeadline('?end=2027-01-09T18:00&tz=', 'America/New_York'), expected);
+});
+
+test('readDeadline explains what is wrong', () => {
+  const problem = (search) => countdown.readDeadline(search, 'UTC').problem;
+  assert.match(problem(''), /No deadline is set/);
+  assert.match(problem('?end='), /No deadline is set/);
+  assert.match(problem('?tz=Asia/Dubai'), /No deadline is set/);
+  assert.match(problem('?end=tomorrow'), /"tomorrow" is not a valid end/);
+  assert.match(problem('?end=2027-02-31T18:00&tz=Asia/Dubai'), /not a real date/);
+  assert.match(problem('?end=2027-01-09T18:00&tz=Mars/Olympus'), /"Mars\/Olympus" is not a known time zone/);
+});
+
+test('the day the clocks go forward is 23 hours long', () => {
+  const { deadline: noon } = countdown.readDeadline('?end=2027-03-14T12:00&tz=America/New_York', 'UTC');
+  // Noon the day before, in winter time, is 17:00 UTC.
+  assert.deepEqual(countdown.remainingAt(noon, utc('2027-03-13T17:00Z')), {
+    state: 'normal', days: 0, hours: 23, minutes: 0, seconds: 0,
+  });
+});
+
+test('describeDeadline writes the deadline in its own zone', () => {
+  const text = countdown.describeDeadline(utc('2027-01-09T20:00Z'), 'Asia/Dubai');
+  // 20:00 UTC is midnight in Dubai, so the date there is already the 10th.
+  assert.match(text, /Sunday/);
+  assert.match(text, /10 January 2027/);
+  assert.match(text, /00:00 \(Asia\/Dubai\)$/);
+});

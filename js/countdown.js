@@ -93,12 +93,40 @@
     };
   }
 
+  // Reads the deadline from the address, such as "?end=...&tz=...".
+  // Returns { deadline, zone } or { problem }.
+  function readDeadline(search, viewerZone) {
+    const params = new URLSearchParams(search);
+    const end = (params.get('end') || '').trim();
+    const zone = (params.get('tz') || '').trim() || viewerZone;
+
+    if (!end) return { problem: 'No deadline is set yet.' };
+    const { parts, problem } = parseEnd(end);
+    if (problem) return { problem };
+    if (!isKnownZone(zone)) {
+      return { problem: `"${zone}" is not a known time zone. Use a name like Asia/Dubai.` };
+    }
+    return { deadline: wallTimeToInstant(parts, zone), zone };
+  }
+
+  function describeDeadline(deadline, zone) {
+    const date = new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    }).format(deadline);
+    const time = new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).format(deadline);
+    return `${date}, ${time} (${zone})`;
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       parseEnd,
       isKnownZone,
       wallTimeToInstant,
       remainingAt,
+      readDeadline,
+      describeDeadline,
     };
   }
 })();
