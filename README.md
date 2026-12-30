@@ -6,11 +6,28 @@ Demo repo for [Merovi](https://merovi.pages.dev). The commits and pull requests 
 
 One static page that a hackathon can open on a projector. It has no build step and no dependencies: just HTML, CSS and JavaScript.
 
-It will have three parts:
+It has three parts:
 
 - **Countdown timer** to the submission deadline, set in the page address.
 - **Team name generator** that makes random, friendly names.
 - **Schedule panel** that highlights what is happening now.
+
+## How to use
+
+Open `index.html` in a browser. There is nothing to install or build.
+
+Set the deadline at the end of the page address:
+
+```
+index.html?end=2027-01-09T18:00&tz=Asia/Dubai
+```
+
+- `end` is the deadline: the date, a `T`, and the 24-hour time.
+- `tz` is the [time zone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). The schedule uses it too. Leave it out to use the time zone of the computer showing the page.
+
+To change the schedule, edit the list at the top of `js/schedule.js`. To change the team names, edit the word lists at the top of `js/team-names.js`.
+
+To run the tests, use `npm test` (Node.js 22 or newer).
 
 ## Why it exists
 
