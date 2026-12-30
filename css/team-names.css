@@ -33,6 +33,7 @@
   background: transparent;
   color: var(--text, #1c1917);
   font: inherit;
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.5rem);
   font-weight: 600;
   cursor: pointer;
 }
