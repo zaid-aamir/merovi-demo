@@ -42,12 +42,58 @@
     return null;
   }
 
+  function isTimeZone(name) {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: name });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // Reads the zone from an address like "?tz=Asia/Dubai".
+  // source is "address", "viewer" (none was given) or "invalid" (viewer's zone used instead).
+  function pickTimeZone(search, viewerZone) {
+    const asked = (new URLSearchParams(search).get("tz") || "").trim();
+    if (!asked) return { timeZone: viewerZone, source: "viewer", asked };
+
+    // A plain "+" in an address is read as a space, which would break Etc/GMT+4.
+    const name = asked.replace(/ /g, "+");
+    if (isTimeZone(name)) return { timeZone: name, source: "address", asked };
+    return { timeZone: viewerZone, source: "invalid", asked };
+  }
+
+  function describeZone(zone) {
+    if (zone.source === "address") return `Times are in ${zone.timeZone}.`;
+
+    // Some browsers do not give the name of the viewer's zone.
+    const own = zone.timeZone ? `your own time zone (${zone.timeZone})` : "your own time zone";
+    if (zone.source === "viewer") return `Times are in ${own}.`;
+    return `"${zone.asked}" is not a known time zone, so times are in ${own}. ` +
+      "Set one in the address like this: ?tz=Asia/Dubai";
+  }
+
+  // Minutes after midnight in the given zone at the moment `now` (a Date).
+  function minutesInZone(now, timeZone) {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23", // midnight is hour 0, not 24
+    }).formatToParts(now);
+    const read = (type) => Number(parts.find((part) => part.type === type).value);
+    return read("hour") * 60 + read("minute");
+  }
+
   // Lets the tests load the logic in Node.
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
       EVENTS,
       parseTime,
       findProblem,
+      pickTimeZone,
+      describeZone,
+      minutesInZone,
     };
   }
 })();

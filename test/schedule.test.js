@@ -41,3 +41,47 @@ test("findProblem explains each kind of mistake", () => {
     /"B" starts before the event above it has ended/
   );
 });
+
+test("pickTimeZone uses the zone in the address", () => {
+  const zone = schedule.pickTimeZone("?end=2027-01-09T18:00&tz=Asia/Dubai", "Europe/London");
+  assert.deepEqual(zone, { timeZone: "Asia/Dubai", source: "address", asked: "Asia/Dubai" });
+  assert.equal(schedule.describeZone(zone), "Times are in Asia/Dubai.");
+});
+
+test("pickTimeZone uses the viewer's zone when none is given", () => {
+  for (const search of ["", "?tz=", "?tz=%20", "?end=2027-01-09T18:00"]) {
+    const zone = schedule.pickTimeZone(search, "Europe/London");
+    assert.equal(zone.timeZone, "Europe/London", search);
+    assert.equal(zone.source, "viewer", search);
+    assert.equal(schedule.describeZone(zone), "Times are in your own time zone (Europe/London).");
+  }
+});
+
+test("pickTimeZone falls back to the viewer's zone and says so when the zone is invalid", () => {
+  const zone = schedule.pickTimeZone("?tz=Mars/Base", "Europe/London");
+  assert.deepEqual(zone, { timeZone: "Europe/London", source: "invalid", asked: "Mars/Base" });
+  assert.match(schedule.describeZone(zone), /"Mars\/Base" is not a known time zone/);
+  assert.match(schedule.describeZone(zone), /your own time zone \(Europe\/London\)/);
+});
+
+test("pickTimeZone keeps a plus sign in a zone name", () => {
+  assert.equal(schedule.pickTimeZone("?tz=Etc/GMT+4", "UTC").timeZone, "Etc/GMT+4");
+  assert.equal(schedule.pickTimeZone("?tz=Etc/GMT%2B4", "UTC").timeZone, "Etc/GMT+4");
+});
+
+test("minutesInZone gives the time of day in the zone", () => {
+  const now = new Date("2026-01-15T06:59:59Z");
+  assert.equal(schedule.minutesInZone(now, "UTC"), 6 * 60 + 59);
+  assert.equal(schedule.minutesInZone(now, "Asia/Dubai"), 10 * 60 + 59); // UTC+4
+  assert.equal(schedule.minutesInZone(now, "Asia/Kolkata"), 12 * 60 + 29); // UTC+5:30
+});
+
+test("minutesInZone counts midnight as 0", () => {
+  assert.equal(schedule.minutesInZone(new Date("2026-01-14T19:59:00Z"), "Asia/Dubai"), 1439);
+  assert.equal(schedule.minutesInZone(new Date("2026-01-14T20:00:00Z"), "Asia/Dubai"), 0);
+});
+
+test("minutesInZone follows daylight saving time", () => {
+  assert.equal(schedule.minutesInZone(new Date("2026-01-15T13:00:00Z"), "America/New_York"), 8 * 60);
+  assert.equal(schedule.minutesInZone(new Date("2026-07-15T13:00:00Z"), "America/New_York"), 9 * 60);
+});
