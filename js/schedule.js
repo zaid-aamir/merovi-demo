@@ -173,6 +173,7 @@
     const zone = pickTimeZone(window.location.search, viewerZone);
     section.querySelector(".schedule-zone").textContent = describeZone(zone);
     const rows = buildList(section.querySelector(".schedule-list"), EVENTS);
+    const announcer = section.querySelector(".schedule-announcer");
     let shown = null;
 
     function refresh() {
@@ -180,7 +181,10 @@
       if (shown && shown.current === status.current && shown.next === status.next) return;
 
       markRows(rows, status);
-      summary.textContent = describeStatus(EVENTS, status);
+      const text = describeStatus(EVENTS, status);
+      summary.textContent = text;
+      // Screen readers hear about a change, but not the first status when the page loads.
+      if (shown) announcer.textContent = text;
       shown = status;
     }
 
