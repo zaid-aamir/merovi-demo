@@ -1,6 +1,6 @@
 # Hackathon Kit
 
-Demo repo for [Merovi](https://merovi.pages.dev). Some commits and pull requests were made with Claude Code on purpose, and some were written by hand.
+Demo repo for [Merovi](https://merovi.pages.dev). The commits and pull requests were made with Claude Code on purpose, and each one says so.
 
 ## What it is
 
