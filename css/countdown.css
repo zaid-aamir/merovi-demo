@@ -70,7 +70,7 @@
   margin: 0;
   font-size: clamp(3rem, 16vw, 16rem);
   font-size: clamp(3rem, 16cqi, 16rem);
-  line-height: 1;
+  line-height: 1.25;
 }
 
 .countdown-help {
