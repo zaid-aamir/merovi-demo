@@ -74,7 +74,8 @@
 }
 
 .countdown-help {
-  max-width: 40rem;
+  max-width: 40em;
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.75rem);
   margin: 0 auto;
   text-align: left;
 }
