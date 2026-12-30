@@ -1,0 +1,108 @@
+.countdown {
+  /* Sizes below use the width of this panel (cqi), with vw for older browsers. */
+  container-type: inline-size;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem;
+  background: var(--surface, #ffffff);
+  color: var(--text, #1c1917);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* The display values below would otherwise win over the hidden attribute. */
+.countdown [hidden] {
+  display: none;
+}
+
+.countdown-heading {
+  margin: 0 0 1rem;
+  font-size: clamp(1.25rem, 3vw, 3rem);
+  font-size: clamp(1.25rem, 3cqi, 3rem);
+}
+
+.countdown-clock {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 3%;
+}
+
+.countdown-number {
+  display: block;
+  font-size: clamp(3rem, 14vw, 16rem);
+  font-size: clamp(3rem, 14cqi, 16rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  overflow-wrap: normal;
+}
+
+.countdown-label {
+  color: var(--muted, #57534e);
+  font-size: clamp(1rem, 2vw, 2rem);
+  font-size: clamp(1rem, 2cqi, 2rem);
+}
+
+.countdown-status {
+  margin: 1rem 0 0;
+  font-size: clamp(1.5rem, 4vw, 4rem);
+  font-size: clamp(1.5rem, 4cqi, 4rem);
+  font-weight: 700;
+}
+
+.countdown-deadline {
+  margin: 1rem 0 0;
+  font-size: clamp(1rem, 2.5vw, 2.5rem);
+  font-size: clamp(1rem, 2.5cqi, 2.5rem);
+}
+
+/* Swapping the panel and danger colours keeps the same contrast in light and dark mode. */
+.countdown[data-state="final"] {
+  background: var(--danger, #b91c1c);
+  color: var(--surface, #ffffff);
+}
+
+.countdown[data-state="final"] .countdown-label {
+  color: inherit;
+}
+
+.countdown[data-state="over"] .countdown-status {
+  margin: 0;
+  font-size: clamp(3rem, 16vw, 16rem);
+  font-size: clamp(3rem, 16cqi, 16rem);
+  line-height: 1;
+}
+
+.countdown-help {
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.countdown-problem,
+.countdown-example {
+  font-weight: 700;
+}
+
+/* Heard by screen readers, not seen. */
+.countdown-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Two rows of two on phones. */
+@container (max-width: 30rem) {
+  .countdown-clock {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .countdown-number {
+    font-size: clamp(3rem, 22cqi, 7rem);
+  }
+}
