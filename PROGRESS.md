@@ -5,7 +5,7 @@ Checkpoint file. Each step gets one line when it is done.
 ## Part A: setup
 
 - [x] A1: public repo created with LICENSE, .gitignore and README
-- [ ] A2: pull request template
+- [x] A2: pull request template with AI disclosure
 - [ ] A3: PLAN.md
 - [ ] A4: OWNER, 3 commits by hand
 
