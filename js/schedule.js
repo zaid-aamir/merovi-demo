@@ -117,6 +117,68 @@
     }
   }
 
+  function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    element.className = className;
+    if (text) element.textContent = text;
+    return element;
+  }
+
+  function createTime(text) {
+    const element = document.createElement("time");
+    element.dateTime = text;
+    element.textContent = text;
+    return element;
+  }
+
+  // Adds one list item per event and returns the parts that change later.
+  function buildList(list, events) {
+    return events.map((event) => {
+      const item = createElement("li", "schedule-item");
+      const times = createElement("span", "schedule-times");
+      times.append(createTime(event.start), " \u2013 ", createTime(event.end));
+      const tag = createElement("span", "schedule-tag");
+      tag.hidden = true;
+      item.append(times, createElement("span", "schedule-title", event.title), tag);
+      list.append(item);
+      return { item, tag };
+    });
+  }
+
+  function markRows(rows, status) {
+    rows.forEach(({ item, tag }, index) => {
+      const isNow = index === status.current;
+      const isNext = index === status.next;
+      item.classList.toggle("schedule-item-now", isNow);
+      item.classList.toggle("schedule-item-next", isNext);
+      if (isNow) item.setAttribute("aria-current", "time");
+      else item.removeAttribute("aria-current");
+      tag.textContent = isNow ? "Now" : isNext ? "Next" : "";
+      tag.hidden = !isNow && !isNext;
+    });
+  }
+
+  function start() {
+    const section = document.getElementById("schedule");
+    if (!section) return;
+    const summary = section.querySelector(".schedule-summary");
+
+    const problem = findProblem(EVENTS);
+    if (problem) {
+      summary.textContent = `The schedule cannot be shown. ${problem}`;
+      return;
+    }
+
+    const viewerZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const zone = pickTimeZone(window.location.search, viewerZone);
+    section.querySelector(".schedule-zone").textContent = describeZone(zone);
+    const rows = buildList(section.querySelector(".schedule-list"), EVENTS);
+
+    const status = getStatus(EVENTS, new Date(), zone.timeZone);
+    markRows(rows, status);
+    summary.textContent = describeStatus(EVENTS, status);
+  }
+
   // Lets the tests load the logic in Node.
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
@@ -130,4 +192,6 @@
       describeStatus,
     };
   }
+
+  if (typeof document !== "undefined") start();
 })();
