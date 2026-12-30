@@ -2,6 +2,8 @@
 
 Demo repo for [Merovi](https://merovi.pages.dev). The commits and pull requests were made with Claude Code on purpose, and each one says so.
 
+**Live page:** <https://zaid-aamir.github.io/merovi-demo/>
+
 ## What it is
 
 One static page that a hackathon can open on a projector. It has no build step and no dependencies: just HTML, CSS and JavaScript.
